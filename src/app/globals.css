@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. The palette comes from the valley itself:
+ * snow-light paper, pine ink, Dal-lake teal, chinar red for loss,
+ * glacier blue for ice, saffron for "you are here" (focus and selection).
+ */
+@theme inline {
+  --color-paper: #f1f4f1;
+  --color-surface: #ffffff;
+  --color-ink: #13241e;
+  --color-muted: #51605a;
+  --color-line: #d5dcd7;
+  --color-lake: #0d5c5e;
+  --color-lake-deep: #083f41;
+  --color-chinar: #b23a1e;
+  --color-chinar-pale: #f0b9a3;
+  --color-ice: #2f7fb8;
+  --color-ice-pale: #a9d0ec;
+  --color-saffron: #e2a011;
+
+  --font-sans: var(--vadi-sans);
+  --font-display: var(--vadi-display);
+
+  --shadow-float: 0 1px 2px rgb(19 36 30 / 0.08), 0 12px 32px -8px rgb(19 36 30 / 0.22);
+}
+
+:root {
+  --vadi-sans: var(--font-schibsted), system-ui, sans-serif;
+  --vadi-display: var(--font-newsreader), Georgia, serif;
+  --header-height: 3.75rem;
+}
+
+/* Urdu: Naskh for interface and body text, Nastaliq for headings. */
+[dir="rtl"] {
+  --vadi-sans: var(--font-schibsted), var(--font-naskh), "Noto Naskh Arabic", system-ui, sans-serif;
+  --vadi-display: var(--font-nastaliq), "Noto Nastaliq Urdu", serif;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  line-height: 1.6;
+}
+
+[dir="rtl"] body {
+  line-height: 1.9;
+}
+
+/* Nastaliq stacks letters diagonally and needs much more vertical room. */
+[dir="rtl"] .font-display {
+  line-height: 2 !important;
+  letter-spacing: 0 !important;
+}
+
+/* Numbers set in the display face: keep them Latin and upright in both languages. */
+.numeral {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1 !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-saffron);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Long-form pages (methodology, about, indicator text). */
+.prose p + p {
+  margin-top: 1em;
+}
+
+/* MapLibre controls, restyled to match. */
+.maplibregl-map {
+  font-family: var(--font-sans);
+}
+.maplibregl-ctrl-group {
+  border-radius: 10px !important;
+  box-shadow: var(--shadow-float) !important;
+  overflow: hidden;
+}
+.maplibregl-popup-content {
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  box-shadow: var(--shadow-float) !important;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  max-width: 260px;
+}
+[dir="rtl"] .maplibregl-popup-content {
+  text-align: right;
+  line-height: 1.9;
+}
+.maplibregl-popup-close-button {
+  font-size: 1.25rem;
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-muted);
+}
+[dir="rtl"] .maplibregl-popup-close-button {
+  right: auto;
+  left: 0;
+}
