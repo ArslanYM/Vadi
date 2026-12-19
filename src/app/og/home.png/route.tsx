@@ -5,7 +5,7 @@ export const dynamic = "force-static";
 
 export function GET() {
   return ogImage(
-    "How Ganderbal\u2019s forests and glaciers have changed",
-    "Open maps of what satellites recorded. Every number links to its source.",
+    "Kashmir\u2019s forests, ice, air and climate, measured",
+    "Open maps and charts. Every number links to its source.",
   );
 }

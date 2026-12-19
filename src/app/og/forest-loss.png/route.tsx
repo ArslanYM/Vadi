@@ -1,13 +1,11 @@
-import { loadForest } from "@/lib/data";
 import { ogImage } from "@/lib/og";
-import { site } from "@/lib/site";
 
+// A folder named "forest-loss.png" with a route file inside becomes the static file /og/forest-loss.png.
 export const dynamic = "force-static";
 
 export function GET() {
-  const { meta } = loadForest(site.region);
   return ogImage(
-    "Tree cover loss in Ganderbal",
-    `${meta.total_loss_ha} hectares recorded, ${meta.period.start} to ${meta.period.end}. Source: Global Forest Change, University of Maryland.`,
+    "Tree cover loss in the Kashmir valley",
+    "Ten districts, 2001 to 2025. Source: Global Forest Change, University of Maryland.",
   );
 }

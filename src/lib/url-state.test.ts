@@ -5,13 +5,14 @@ const range = { start: 2001, end: 2025 };
 
 describe("parseMapState", () => {
   it("uses the latest year and default layers for an empty URL", () => {
-    expect(parseMapState("", range)).toEqual({ year: 2025, layers: ["forest", "ice2000"] });
+    expect(parseMapState("", range)).toEqual({ year: 2025, layers: ["forest", "ice2000"], district: null });
   });
 
   it("reads year and layers", () => {
-    expect(parseMapState("?y=2012&l=iceLia,forest", range)).toEqual({
+    expect(parseMapState("?y=2012&l=iceLia,forest&d=shopian", range)).toEqual({
       year: 2012,
       layers: ["forest", "iceLia"],
+      district: "shopian",
     });
   });
 
@@ -19,6 +20,7 @@ describe("parseMapState", () => {
     expect(parseMapState("?y=1990&l=forest,nonsense", range)).toEqual({
       year: 2025,
       layers: ["forest"],
+      district: null,
     });
   });
 
@@ -29,9 +31,9 @@ describe("parseMapState", () => {
 
 describe("serializeMapState", () => {
   it("round-trips", () => {
-    const state = { year: 2008, layers: ["forest", "iceLia"] as const };
-    const text = serializeMapState({ year: state.year, layers: [...state.layers] });
-    expect(text).toBe("y=2008&l=forest,iceLia");
+    const state = { year: 2008, layers: ["forest", "iceLia"] as const, district: "kupwara" };
+    const text = serializeMapState({ ...state, layers: [...state.layers] });
+    expect(text).toBe("y=2008&l=forest,iceLia&d=kupwara");
     expect(parseMapState(`?${text}`, range)).toEqual(state);
   });
 });

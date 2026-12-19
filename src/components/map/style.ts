@@ -1,31 +1,37 @@
 import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl";
-import type { Locale } from "@/i18n/config";
 
 /**
- * Vadi's base map: land, water, forest, ice and terrain shading.
+ * Vadi's base map: a night-time relief of land, water, forest and ice, kept
+ * dark so the data layers glow on top of it.
  *
  * It is drawn from free, key-less sources:
  *  - vector tiles from OpenFreeMap (OpenStreetMap data, OpenMapTiles schema)
  *  - elevation tiles from the Mapzen/AWS open terrain dataset
  *
- * There is deliberately no "boundary" layer: Vadi draws no national or
- * state borders, only the outline of the district being studied.
+ * There is deliberately no "boundary" layer from the base data: Vadi draws no
+ * national or state borders, only the outlines of the districts it studies.
  */
 export const palette = {
-  land: "#e9eee9",
-  wood: "#bfd3bb",
-  ice: "#ffffff",
-  water: "#a8c8d4",
-  road: "#b9ad9c",
-  ink: "#13241e",
-  paper: "#f1f4f1",
-  chinar: ["#f0b9a3", "#d2643f", "#8f2610"],
-  ice2000: "#2f7fb8",
-  iceLia: "#a9d0ec",
+  land: "#101e1a",
+  wood: "#1c3a30",
+  ice: "#cfe6ee",
+  water: "#0b3140",
+  road: "#3a5048",
+  label: "#c3d2cb",
+  halo: "#0a1512",
+  night: "#0a1512",
+  loss: ["#8a2e14", "#e8552b", "#ffc2a6"], // low to high: brighter means more loss
+  ice2000: "#8fd8ff",
+  district: "#eef4f0",
+  selected: "#f2b632",
 } as const;
 
-export function baseStyle(locale: Locale): StyleSpecification {
-  const name: ExpressionSpecification = ["coalesce", ["get", `name:${locale}`], ["get", "name:en"], ["get", "name"]];
+const terrainTiles = ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"];
+const terrainCredit =
+  '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain: Mapzen, AWS Open Data</a>';
+
+export function baseStyle(): StyleSpecification {
+  const name: ExpressionSpecification = ["coalesce", ["get", "name:en"], ["get", "name"]];
   return {
     version: 8,
     glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
@@ -36,14 +42,17 @@ export function baseStyle(locale: Locale): StyleSpecification {
         attribution:
           '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       },
-      terrain: {
-        type: "raster-dem",
-        tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
-        encoding: "terrarium",
-        tileSize: 256,
-        maxzoom: 13,
-        attribution: '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain: Mapzen, AWS Open Data</a>',
-      },
+      // The same elevation tiles twice: MapLibre wants separate sources for shading and for 3D.
+      hillshade: { type: "raster-dem", tiles: terrainTiles, encoding: "terrarium", tileSize: 256, maxzoom: 13, attribution: terrainCredit },
+      terrain: { type: "raster-dem", tiles: terrainTiles, encoding: "terrarium", tileSize: 256, maxzoom: 12 },
+    },
+    sky: {
+      "sky-color": "#0a1512",
+      "horizon-color": "#1f3a33",
+      "fog-color": "#0a1512",
+      "sky-horizon-blend": 0.6,
+      "horizon-fog-blend": 0.7,
+      "fog-ground-blend": 0.2,
     },
     layers: [
       { id: "land", type: "background", paint: { "background-color": palette.land } },
@@ -53,7 +62,7 @@ export function baseStyle(locale: Locale): StyleSpecification {
         source: "base",
         "source-layer": "landcover",
         filter: ["in", ["get", "class"], ["literal", ["wood", "forest"]]],
-        paint: { "fill-color": palette.wood, "fill-opacity": 0.7 },
+        paint: { "fill-color": palette.wood, "fill-opacity": 0.75 },
       },
       {
         id: "ice",
@@ -61,17 +70,17 @@ export function baseStyle(locale: Locale): StyleSpecification {
         source: "base",
         "source-layer": "landcover",
         filter: ["==", ["get", "class"], "ice"],
-        paint: { "fill-color": palette.ice, "fill-opacity": 0.85 },
+        paint: { "fill-color": palette.ice, "fill-opacity": 0.16 },
       },
       {
         id: "hillshade",
         type: "hillshade",
-        source: "terrain",
+        source: "hillshade",
         paint: {
-          "hillshade-exaggeration": 0.28,
-          "hillshade-shadow-color": "#4a5f56",
-          "hillshade-highlight-color": "#ffffff",
-          "hillshade-accent-color": "#7d8f87",
+          "hillshade-exaggeration": 0.55,
+          "hillshade-shadow-color": "#030807",
+          "hillshade-highlight-color": "#6f8f84",
+          "hillshade-accent-color": "#061210",
         },
       },
       { id: "water", type: "fill", source: "base", "source-layer": "water", paint: { "fill-color": palette.water } },
@@ -80,22 +89,18 @@ export function baseStyle(locale: Locale): StyleSpecification {
         type: "line",
         source: "base",
         "source-layer": "waterway",
-        minzoom: 9,
-        paint: { "line-color": palette.water, "line-width": ["interpolate", ["linear"], ["zoom"], 9, 0.6, 14, 2.5] },
+        minzoom: 8,
+        paint: { "line-color": "#1c5468", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.5, 14, 2.5] },
       },
       {
         id: "roads",
         type: "line",
         source: "base",
         "source-layer": "transportation",
-        minzoom: 8,
-        filter: ["in", ["get", "class"], ["literal", ["motorway", "trunk", "primary", "secondary"]]],
+        minzoom: 8.5,
+        filter: ["in", ["get", "class"], ["literal", ["motorway", "trunk", "primary"]]],
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-color": palette.road,
-          "line-opacity": 0.8,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.5, 14, 3],
-        },
+        paint: { "line-color": palette.road, "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.4, 14, 2.5] },
       },
       {
         id: "water-names",
@@ -103,40 +108,36 @@ export function baseStyle(locale: Locale): StyleSpecification {
         source: "base",
         "source-layer": "water_name",
         layout: { "text-field": name, "text-font": ["Noto Sans Italic"], "text-size": 12, "text-max-width": 6 },
-        paint: { "text-color": "#3f7183", "text-halo-color": "#ffffff", "text-halo-width": 1.2 },
+        paint: { "text-color": "#7fb6c9", "text-halo-color": palette.halo, "text-halo-width": 1.2 },
       },
       {
         id: "places",
         type: "symbol",
         source: "base",
         "source-layer": "place",
-        filter: ["in", ["get", "class"], ["literal", ["city", "town", "village"]]],
+        filter: ["in", ["get", "class"], ["literal", ["city", "town"]]],
         layout: {
           "text-field": name,
           "text-font": ["Noto Sans Regular"],
-          "text-size": ["match", ["get", "class"], "city", 15, "town", 13, 11.5],
+          "text-size": ["match", ["get", "class"], "city", 13.5, 11.5],
           "text-max-width": 7,
           "symbol-sort-key": ["coalesce", ["get", "rank"], 99],
         },
-        paint: { "text-color": palette.ink, "text-halo-color": "#ffffff", "text-halo-width": 1.4, "text-opacity": 0.85 },
+        paint: { "text-color": palette.label, "text-halo-color": palette.halo, "text-halo-width": 1.5, "text-opacity": 0.7 },
       },
     ],
   };
 }
 
-/** Colour of a forest grid cell for the chosen year: one hue, light to dark. */
+/** Hectares lost in a grid square up to the chosen year (0 when the property is absent). */
+const lost = (year: number): ExpressionSpecification => ["coalesce", ["get", `c${year}`], 0];
+
+/** Colour of a forest grid cell for the chosen year: one hue, brighter = more loss. */
 export function forestColor(year: number): ExpressionSpecification {
-  return [
-    "interpolate",
-    ["linear"],
-    ["get", `c${year}`],
-    0.1, palette.chinar[0],
-    1, palette.chinar[1],
-    3, palette.chinar[2],
-  ];
+  return ["interpolate", ["linear"], lost(year), 0.05, palette.loss[0], 1, palette.loss[1], 4, palette.loss[2]];
 }
 
 /** Cells with no loss yet in the chosen year are fully transparent. */
 export function forestOpacity(year: number): ExpressionSpecification {
-  return ["case", [">", ["get", `c${year}`], 0], 0.92, 0];
+  return ["case", [">", lost(year), 0], 0.95, 0];
 }

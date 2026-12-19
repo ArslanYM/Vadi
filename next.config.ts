@@ -7,6 +7,8 @@ const config: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   reactStrictMode: true,
+  // Empty locally. "/Vadi" when deployed to GitHub Pages (see .github/workflows/deploy.yml).
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
 };
 
 export default config;

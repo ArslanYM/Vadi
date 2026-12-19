@@ -1,25 +1,22 @@
-import type { Messages } from "@/i18n/messages";
-
-export type CauseLevel = "notDetermined" | "likely" | "confirmed";
+export type CauseLevel = "Not determined" | "Likely" | "Confirmed";
 
 /**
  * How sure we are about *why* something changed. The level is always written
- * in words; colour only supports it.
+ * in words; colour only supports it. Rules: docs/writing-guide.md.
  */
-export function CauseLabel({ level, t, children }: { level: CauseLevel; t: Messages["indicator"]; children: string }) {
-  const label = { notDetermined: t.causeNotDetermined, likely: t.causeLikely, confirmed: t.causeConfirmed }[level];
+export function CauseLabel({ level, children }: { level: CauseLevel; children: React.ReactNode }) {
   const tone = {
-    notDetermined: "border-line bg-paper",
-    likely: "border-saffron/60 bg-saffron/10",
-    confirmed: "border-lake/50 bg-lake/10",
+    "Not determined": "border-line bg-surface",
+    Likely: "border-saffron/70 bg-saffron/10",
+    Confirmed: "border-lake/50 bg-lake/10",
   }[level];
   return (
-    <section className={`mt-10 rounded-2xl border p-5 sm:p-6 ${tone}`}>
+    <section className={`mt-12 rounded-3xl border p-5 sm:p-7 ${tone}`}>
       <h2 className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-sm font-semibold text-muted">{t.cause}</span>
-        <span className="font-display text-2xl leading-tight font-medium">{label}</span>
+        <span className="text-sm font-semibold text-muted">Cause</span>
+        <span className="font-display text-[2rem] leading-tight">{level}</span>
       </h2>
-      <p className="mt-2 text-[1.03rem]">{children}</p>
+      <div className="prose mt-2 text-[1.05rem]">{children}</div>
     </section>
   );
 }

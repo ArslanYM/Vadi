@@ -1,56 +1,38 @@
 import { ImageResponse } from "next/og";
-import { loadForest } from "./data";
-import { ogSize } from "./og-size";
-import { site } from "./site";
-
+import { loadClimate } from "./data";
+import { anomalyColor } from "./scales";
 
 /**
  * Preview image shown when a Vadi link is shared. Drawn at build time from
- * the real data: the bars are tree cover loss per year.
- * (English only for now: the image renderer cannot shape Urdu script yet.)
+ * the real data: the stripes are Srinagar's yearly temperatures since 1950.
  */
 export function ogImage(title: string, subtitle: string) {
-  const { years } = loadForest(site.region);
-  const max = Math.max(...years.map((entry) => entry.lossHa));
+  const { years } = loadClimate();
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          background: "#f1f4f1",
-          color: "#13241e",
-          padding: 72,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 34 }}>
-          <div style={{ width: 22, height: 22, borderRadius: 11, background: "#e2a011" }} />
-          <div style={{ fontWeight: 700 }}>Vadi</div>
-          <div style={{ color: "#51605a" }}>Environmental change in Kashmir, with sources</div>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#0a1512", color: "#eef4f0" }}>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: "64px 72px 48px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: 36 }}>
+            <svg width="64" height="64" viewBox="0 0 48 48">
+              <rect width="48" height="48" rx="13" fill="#0e6a64" />
+              <circle cx="24" cy="19" r="6.5" fill="#f2b632" />
+              <path d="M4 37 16.5 13.5 24 27.5 31.5 13.5 44 37Z" fill="#eef4f0" />
+            </svg>
+            <div style={{ fontWeight: 700, fontSize: 44 }}>Vadi</div>
+            <div style={{ color: "#a9bbb4" }}>Kashmir&apos;s environment, measured</div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <div style={{ fontSize: 78, fontWeight: 700, lineHeight: 1.04, letterSpacing: -2, maxWidth: 1040 }}>{title}</div>
+            <div style={{ fontSize: 32, color: "#a9bbb4", maxWidth: 1000 }}>{subtitle}</div>
+          </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2, maxWidth: 1000 }}>{title}</div>
-          <div style={{ fontSize: 32, color: "#51605a", maxWidth: 980 }}>{subtitle}</div>
-        </div>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 120 }}>
-          {years.map((entry) => (
-            <div
-              key={entry.year}
-              style={{
-                flex: 1,
-                height: Math.max(4, (entry.lossHa / max) * 120),
-                background: "#b23a1e",
-                borderTopLeftRadius: 5,
-                borderTopRightRadius: 5,
-              }}
-            />
+        <div style={{ display: "flex", height: 110 }}>
+          {years.map((year) => (
+            <div key={year.year} style={{ flex: 1, background: anomalyColor(year.anomaly) }} />
           ))}
         </div>
       </div>
     ),
-    ogSize,
+    { width: 1200, height: 630 },
   );
 }
