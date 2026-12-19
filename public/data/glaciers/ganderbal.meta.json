@@ -1,0 +1,22 @@
+{
+  "indicator": "glaciers",
+  "region": "Ganderbal",
+  "epochs": {
+    "lia": {
+      "label": "Little Ice Age maximum (reconstructed)",
+      "glims_submission": 834,
+      "analyst_institution": "University of Leeds",
+      "outlines": 38,
+      "total_area_km2": 34.63
+    },
+    "2000": {
+      "label": "September 2000 (satellite)",
+      "glims_submission": 566,
+      "analyst_institution": "University of Zurich-Irchel",
+      "outlines": 46,
+      "total_area_km2": 11.38
+    }
+  },
+  "retrieved": "2026-12-19",
+  "pipeline": "data/pipelines/glaciers.py"
+}

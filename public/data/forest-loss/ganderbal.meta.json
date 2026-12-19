@@ -1,0 +1,19 @@
+{
+  "indicator": "forest-loss",
+  "region": "Ganderbal",
+  "period": {
+    "start": 2001,
+    "end": 2025
+  },
+  "baseline_year": 2000,
+  "district_area_ha": 144732,
+  "forest_2000_ha": 29449,
+  "total_loss_ha": 70.2,
+  "total_loss_pct_of_2000_forest": 0.24,
+  "peak_year": 2006,
+  "canopy_threshold_pct": 30,
+  "grid_cell_degrees": 0.005,
+  "grid_cells_with_loss": 293,
+  "dataset_version": "GFC-2025-v1.13",
+  "pipeline": "data/pipelines/forest_loss.py"
+}
