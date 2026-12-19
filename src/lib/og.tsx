@@ -13,10 +13,14 @@ export function ogImage(title: string, subtitle: string) {
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#0a1512", color: "#eef4f0" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: "64px 72px 48px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: 36 }}>
-            <svg width="64" height="64" viewBox="0 0 48 48">
-              <rect width="48" height="48" rx="13" fill="#0e6a64" />
-              <circle cx="24" cy="19" r="6.5" fill="#f2b632" />
-              <path d="M4 37 16.5 13.5 24 27.5 31.5 13.5 44 37Z" fill="#eef4f0" />
+<svg width="68" height="68" viewBox="0 0 64 64">
+              <rect width="64" height="64" rx="15" fill="#15605a" />
+              <circle cx="32" cy="24.5" r="10" fill="#f2b632" />
+              <path d="M-6 52 17 13 32 40V52Z" fill="#f4f8f5" />
+              <path d="M17 13 32 40V52H25.5L20.5 31Z" fill="#c3d5cd" />
+              <path d="M70 52 47 13 32 40V52Z" fill="#f4f8f5" />
+              <path d="M47 13 32 40V52H38.5L43.5 31Z" fill="#dbe7e1" />
+              <rect y="50" width="64" height="14" fill="#0b3532" />
             </svg>
             <div style={{ fontWeight: 700, fontSize: 44 }}>Vadi</div>
             <div style={{ color: "#a9bbb4" }}>Kashmir&apos;s environment, measured</div>

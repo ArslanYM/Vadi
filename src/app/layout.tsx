@@ -22,7 +22,15 @@ export const metadata: Metadata = {
     images: [{ url: asset("/og/home.png"), width: 1200, height: 630 }],
   },
   twitter: { card: "summary_large_image" },
-  icons: { apple: asset("/icons/apple-touch-icon.png") },
+  // The picture in the browser tab. SVG for sharp display, PNG for browsers that need it.
+  icons: {
+    icon: [
+      { url: asset("/icons/icon.svg"), type: "image/svg+xml" },
+      { url: asset("/icons/favicon-48.png"), type: "image/png", sizes: "48x48" },
+    ],
+    shortcut: asset("/icons/favicon-48.png"),
+    apple: asset("/icons/apple-touch-icon.png"),
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#0a1512" };

@@ -27,7 +27,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <p className="flex items-center gap-3">
-            <LogoMark className="size-10" />
+            <LogoMark className="size-11" />
             <span className="font-display text-3xl text-snow">Vadi</span>
           </p>
           <p className="mt-4 max-w-xs text-sm">
