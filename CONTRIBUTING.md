@@ -10,7 +10,7 @@ Thank you for helping. This guide gets you from zero to a merged change.
 | know the place | tell us where the map or wording is wrong (open a Data correction issue) |
 | know GIS or remote sensing | add an indicator or region ([guide](docs/adding-an-indicator.md)), review methods |
 | write code | pick a `good first issue` |
-| design or write | improve clarity, accessibility and plain-language summaries |
+| design or write | improve clarity, accessibility and plain-language summaries ([design notes](docs/design.md)) |
 
 ## Set up
 
@@ -26,7 +26,7 @@ python3 -m venv .venv && source .venv/bin/activate && pip install -r data/requir
 
 ## Make a change
 
-1. Comment on the issue you are taking, so two people do not do the same work.
+1. Pick an [open issue](https://github.com/ArslanYM/Vadi/issues) and comment on it, so two people do not do the same work.
 2. Create a branch: `git checkout -b short-description`.
 3. Make the change. Keep it small: one idea per pull request.
 4. Run the checks: `npm run check` (and `ruff check data && pytest` if you touched Python).

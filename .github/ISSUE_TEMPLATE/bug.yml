@@ -13,7 +13,7 @@ body:
     id: where
     attributes:
       label: Page address
-      placeholder: https://.../en/indicators/forest-loss/
+      placeholder: https://arslanym.github.io/Vadi/indicators/forest-loss/
   - type: input
     id: device
     attributes:

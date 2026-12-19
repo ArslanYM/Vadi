@@ -42,6 +42,13 @@ There is no server and no database in Phase 1. The site is a folder of files.
 - `src/components/charts/`: bar chart, warming stripes, air calendar, rankings
 - `src/lib/scales.ts`: colour scales shared by charts
 
+## Publishing
+
+`.github/workflows/deploy.yml` builds the site on every push to `main` and publishes it to GitHub
+Pages. Because the site is served from `/Vadi/` there, the build sets `NEXT_PUBLIC_BASE_PATH`.
+Any address that points at a file in `public/` must go through `asset()` in `src/lib/site.ts`
+so it works both locally and under that sub-folder. Details: `docs/deployment.md`.
+
 ## Later phases
 
 - **Phase 2 (photos):** Supabase free tier for uploads and a moderation queue. The schema will

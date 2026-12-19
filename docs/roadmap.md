@@ -6,7 +6,8 @@
 - [x] Four indicator pages: forests, glaciers, air, climate, each with charts, limits, cause label, sources
 - [x] Ten districts; Srinagar air (2022 onward) and climate (1950 onward)
 - [x] Shareable links, preview images, offline viewing of visited pages
-- [x] Methodology and corrections pages; free deploy on GitHub Pages
+- [x] Methodology and corrections pages; live on GitHub Pages at <https://arslanym.github.io/Vadi/>
+- [x] Logo, browser-tab and app icons, share-preview images
 - [ ] Contact form that works without a GitHub account
 - [ ] Urdu and Kashmiri (needs a native-speaker maintainer, see `docs/translations.md`)
 
@@ -26,17 +27,12 @@ privacy-respecting analytics only.
 
 ## Starter issues
 
-Maintainers: create these as GitHub issues with the labels shown.
+Open tasks live on GitHub, so they can be discussed and claimed:
 
-| Task | Label |
-| --- | --- |
-| Add ground-monitor PM2.5 for Srinagar (CPCB) as a second series next to the model | `help wanted` |
-| Add a recent (post-2015) glacier outline from a peer-reviewed inventory | `help wanted` |
-| Confirm and cite the primary papers behind GLIMS submissions 566 and 834 | `good first issue` |
-| Add IMD station temperature for Srinagar to compare with ERA5 | `help wanted` |
-| Per-district climate series (one ERA5 point per district) | `good first issue` |
-| Add an alpine lake layer (for example Gangabal, Wular extent) | `help wanted` |
-| List glaciers as a table for keyboard and screen-reader users | `good first issue` |
-| Automated accessibility test (axe) in CI | `good first issue` |
-| Label PM2.5 guideline lines without overlapping bars | `good first issue` |
-| Restore Urdu with a native-speaker reviewer | `help wanted` |
+- [Good first issues](https://github.com/ArslanYM/Vadi/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22):
+  small, well-described, good for a first contribution.
+- [Help wanted](https://github.com/ArslanYM/Vadi/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22):
+  larger pieces that need specific knowledge (GIS, data sources, translation).
+
+Labels: `data` (pipelines and sources), `new-indicator`, `data-correction`, `accessibility`,
+`translation`, `bug`, `question`.
