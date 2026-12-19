@@ -1,0 +1,111 @@
+{
+  "indicator": "forest-loss",
+  "region": "Kashmir valley (10 districts)",
+  "period": {
+    "start": 2001,
+    "end": 2025
+  },
+  "baseline_year": 2000,
+  "area_ha": 1609257,
+  "forest_2000_ha": 407791,
+  "total_loss_ha": 1282.9,
+  "total_loss_pct_of_2000_forest": 0.31,
+  "peak_year": 2006,
+  "canopy_threshold_pct": 30,
+  "grid_cell_degrees": 0.005,
+  "grid_cells_with_loss": 3383,
+  "dataset_version": "GFC-2025-v1.13",
+  "districts": [
+    {
+      "name": "Anantnag",
+      "slug": "anantnag",
+      "area_ha": 274469,
+      "forest_2000_ha": 73966,
+      "total_loss_ha": 133.9,
+      "loss_pct_of_2000_forest": 0.18,
+      "peak_year": 2004
+    },
+    {
+      "name": "Bandipora",
+      "slug": "bandipora",
+      "area_ha": 298307,
+      "forest_2000_ha": 57746,
+      "total_loss_ha": 234.0,
+      "loss_pct_of_2000_forest": 0.41,
+      "peak_year": 2004
+    },
+    {
+      "name": "Baramulla",
+      "slug": "baramulla",
+      "area_ha": 195792,
+      "forest_2000_ha": 48977,
+      "total_loss_ha": 119.1,
+      "loss_pct_of_2000_forest": 0.24,
+      "peak_year": 2010
+    },
+    {
+      "name": "Budgam",
+      "slug": "budgam",
+      "area_ha": 113059,
+      "forest_2000_ha": 19533,
+      "total_loss_ha": 113.4,
+      "loss_pct_of_2000_forest": 0.58,
+      "peak_year": 2006
+    },
+    {
+      "name": "Ganderbal",
+      "slug": "ganderbal",
+      "area_ha": 144732,
+      "forest_2000_ha": 29449,
+      "total_loss_ha": 70.2,
+      "loss_pct_of_2000_forest": 0.24,
+      "peak_year": 2006
+    },
+    {
+      "name": "Kulgam",
+      "slug": "kulgam",
+      "area_ha": 120061,
+      "forest_2000_ha": 21961,
+      "total_loss_ha": 86.8,
+      "loss_pct_of_2000_forest": 0.4,
+      "peak_year": 2010
+    },
+    {
+      "name": "Kupwara",
+      "slug": "kupwara",
+      "area_ha": 283415,
+      "forest_2000_ha": 119188,
+      "total_loss_ha": 202.2,
+      "loss_pct_of_2000_forest": 0.17,
+      "peak_year": 2004
+    },
+    {
+      "name": "Pulwama",
+      "slug": "pulwama",
+      "area_ha": 82825,
+      "forest_2000_ha": 15122,
+      "total_loss_ha": 30.1,
+      "loss_pct_of_2000_forest": 0.2,
+      "peak_year": 2004
+    },
+    {
+      "name": "Shopian",
+      "slug": "shopian",
+      "area_ha": 45306,
+      "forest_2000_ha": 13618,
+      "total_loss_ha": 284.4,
+      "loss_pct_of_2000_forest": 2.09,
+      "peak_year": 2006
+    },
+    {
+      "name": "Srinagar",
+      "slug": "srinagar",
+      "area_ha": 51290,
+      "forest_2000_ha": 8231,
+      "total_loss_ha": 8.8,
+      "loss_pct_of_2000_forest": 0.11,
+      "peak_year": 2010
+    }
+  ],
+  "pipeline": "data/pipelines/forest_loss.py"
+}

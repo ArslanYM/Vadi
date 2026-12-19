@@ -1,11 +1,11 @@
-"""Glacier outlines for one district, from the GLIMS Glacier Database.
+"""Glacier outlines for the Kashmir valley districts, from the GLIMS Glacier Database.
 
 Source
     GLIMS Consortium, "GLIMS Glacier Database", NSIDC,
     https://doi.org/10.7265/N5V98602. Free to use with attribution.
 
 GLIMS stores several *analyses* of the same glaciers, made by different teams
-from different imagery. We keep two, because each covers the whole district
+from different imagery. We keep two, because each covers the whole region
 with one consistent method:
 
     * "lia"  - University of Leeds reconstruction of the Little Ice Age
@@ -16,12 +16,11 @@ with one consistent method:
                4 September 2000.
 
 Run
-    python -m data.pipelines.glaciers --district Ganderbal
+    python -m data.pipelines.glaciers
 """
 
 from __future__ import annotations
 
-import argparse
 import datetime as dt
 
 import geopandas as gpd
@@ -30,7 +29,7 @@ from shapely.geometry import mapping
 from .common import (
     OUTPUT_DIR,
     download,
-    load_district,
+    load_districts,
     round_coords,
     write_csv,
     write_json,
@@ -64,74 +63,74 @@ def fetch_outlines(bounds) -> gpd.GeoDataFrame:
     return gpd.read_file(path)
 
 
-def run(district_name: str) -> None:
-    slug = district_name.lower()
-    print(f"Glaciers: {district_name}")
-    district = load_district(district_name)
-    geometry = district.geometry.iloc[0]
-
-    west, south, east, north = geometry.bounds
-    margin = 0.05  # degrees; catches glaciers that straddle the district edge
+def run() -> None:
+    print("Glaciers: Kashmir valley")
+    districts = load_districts()
+    west, south, east, north = districts.total_bounds
+    margin = 0.05  # degrees; catches glaciers that straddle the outer edge
     outlines = fetch_outlines((west - margin, south - margin, east + margin, north + margin))
     outlines = outlines[outlines["line_type"] == "glac_bound"]
 
-    features, summary_rows, epochs_meta = [], [], {}
+    features, district_rows, epochs_meta = [], [], {}
     for epoch, spec in EPOCHS.items():
         subset = outlines[outlines["subm_id"] == spec["submission"]].copy()
-        # Keep glaciers whose centre lies in the district, so each glacier is
-        # counted in exactly one district.
-        subset = subset[subset.representative_point().within(geometry)]
         subset["area_km2"] = subset.to_crs(EQUAL_AREA_CRS).area / 1e6
+        # A glacier belongs to the district that contains its centre point,
+        # so each glacier is counted exactly once.
+        centres = gpd.GeoDataFrame(subset[[]], geometry=subset.representative_point(), crs=4326)
+        joined = gpd.sjoin(centres, districts[["name", "geometry"]], predicate="within")
+        subset = subset.loc[joined.index].assign(district=joined["name"])
         subset = subset.sort_values(["glac_id", "area_km2"]).reset_index(drop=True)
+
         for row in subset.itertuples():
             features.append(
                 {
                     "type": "Feature",
-                    "geometry": round_coords(mapping(row.geometry.simplify(0.00005))),
+                    "geometry": round_coords(mapping(row.geometry.simplify(0.0001)), 4),
                     "properties": {
                         "epoch": epoch,
+                        "district": row.district,
                         "glims_id": row.glac_id,
                         "name": row.glac_name if isinstance(row.glac_name, str) else None,
                         "area_km2": round(row.area_km2, 3),
                     },
                 }
             )
+        for name in districts["name"]:
+            part = subset[subset["district"] == name]
+            district_rows.append([name, epoch, len(part), round(float(part["area_km2"].sum()), 2)])
         total = float(subset["area_km2"].sum())
-        summary_rows.append([epoch, spec["label"], len(subset), round(total, 2)])
         epochs_meta[epoch] = {
             "label": spec["label"],
             "glims_submission": spec["submission"],
-            "analyst_institution": subset["chief_affl"].iloc[0] if len(subset) else None,
+            "analyst_institution": subset["chief_affl"].iloc[0],
             "outlines": len(subset),
             "total_area_km2": round(total, 2),
         }
+        print(f"  {spec['label']}: {len(subset)} outlines, {total:.1f} km²")
 
     write_json(
-        OUTPUT_DIR / "glaciers" / f"{slug}.geojson",
+        OUTPUT_DIR / "glaciers" / "kashmir.geojson",
         {"type": "FeatureCollection", "features": features},
         compact=True,
     )
     write_csv(
-        OUTPUT_DIR / "glaciers" / f"{slug}.summary.csv",
-        ["epoch", "label", "outlines", "total_area_km2"],
-        summary_rows,
+        OUTPUT_DIR / "glaciers" / "districts.csv",
+        ["district", "epoch", "outlines", "total_area_km2"],
+        district_rows,
     )
     write_json(
-        OUTPUT_DIR / "glaciers" / f"{slug}.meta.json",
+        OUTPUT_DIR / "glaciers" / "meta.json",
         {
             "indicator": "glaciers",
-            "region": district_name,
+            "region": "Kashmir valley (10 districts)",
             "epochs": epochs_meta,
             # GLIMS is a live database, so we record when we asked it.
             "retrieved": dt.date.today().isoformat(),
             "pipeline": "data/pipelines/glaciers.py",
         },
     )
-    for row in summary_rows:
-        print(f"  {row[1]}: {row[2]} outlines, {row[3]} km²")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--district", default="Ganderbal")
-    run(parser.parse_args().district)
+    run()

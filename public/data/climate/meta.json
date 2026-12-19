@@ -1,0 +1,29 @@
+{
+  "indicator": "climate",
+  "place": "Srinagar",
+  "grid_point": {
+    "latitude": 34.059753,
+    "longitude": 74.8125
+  },
+  "period": {
+    "start": 1950,
+    "end": 2025
+  },
+  "kind": "ERA5 reanalysis, not a weather station",
+  "baseline_period": [
+    1951,
+    1980
+  ],
+  "baseline_mean_temp_c": 11.01,
+  "recent_period": [
+    2016,
+    2025
+  ],
+  "recent_mean_temp_c": 11.43,
+  "recent_anomaly_c": 0.42,
+  "trend_c_per_decade": 0.122,
+  "warmest_year": 2016,
+  "baseline_snowfall_cm": 295,
+  "recent_snowfall_cm": 198,
+  "pipeline": "data/pipelines/climate.py"
+}

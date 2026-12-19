@@ -1,4 +1,4 @@
-"""Tree cover loss per year for one district, from Global Forest Change.
+"""Tree cover loss per year for every Kashmir valley district.
 
 Source
     Hansen et al. (2013), "High-Resolution Global Maps of 21st-Century Forest
@@ -11,24 +11,22 @@ Method (short version; the long one is docs/methodology.md)
     * Areas use the true ground size of each pixel at its latitude.
 
 Run
-    python -m data.pipelines.forest_loss --district Ganderbal
+    python -m data.pipelines.forest_loss
 """
 
 from __future__ import annotations
 
-import argparse
-
 import numpy as np
 import rasterio
-from rasterio.features import geometry_mask
-from rasterio.windows import from_bounds
+from rasterio.features import rasterize
+from rasterio.windows import Window, from_bounds
 from shapely.geometry import box, mapping
 
 from .common import (
     OUTPUT_DIR,
     cumulative,
     download,
-    load_district,
+    load_districts,
     pixel_area_ha,
     round_coords,
     write_csv,
@@ -59,7 +57,7 @@ def read_window(path, bounds):
         row0 = int(window.row_off) // CELL_PIXELS * CELL_PIXELS
         col1 = -(-int(window.col_off + window.width) // CELL_PIXELS) * CELL_PIXELS
         row1 = -(-int(window.row_off + window.height) // CELL_PIXELS) * CELL_PIXELS
-        window = rasterio.windows.Window(col0, row0, col1 - col0, row1 - row0)
+        window = Window(col0, row0, col1 - col0, row1 - row0)
         return src.read(1, window=window), src.window_transform(window)
 
 
@@ -69,17 +67,23 @@ def block_sum(array: np.ndarray, size: int) -> np.ndarray:
     return array.reshape(rows // size, size, cols // size, size).sum(axis=(1, 3))
 
 
-def run(district_name: str) -> None:
-    slug = district_name.lower()
-    print(f"Forest loss: {district_name}")
-    district = load_district(district_name)
-    geometry = district.geometry.iloc[0]
+def run() -> None:
+    print("Forest loss: Kashmir valley")
+    districts = load_districts()
+    years = list(range(FIRST_YEAR, LAST_YEAR + 1))
 
-    treecover, transform = read_window(gfc_layer("treecover2000"), geometry.bounds)
-    lossyear, _ = read_window(gfc_layer("lossyear"), geometry.bounds)
+    treecover, transform = read_window(gfc_layer("treecover2000"), districts.total_bounds)
+    lossyear, _ = read_window(gfc_layer("lossyear"), districts.total_bounds)
 
-    inside = geometry_mask([mapping(geometry)], treecover.shape, transform, invert=True)
-    forest = inside & (treecover >= CANOPY_THRESHOLD)
+    # One raster where each pixel holds the number of the district it is in (0 = outside).
+    district_id = rasterize(
+        [(mapping(geom), index + 1) for index, geom in enumerate(districts.geometry)],
+        out_shape=treecover.shape,
+        transform=transform,
+        fill=0,
+        dtype="uint8",
+    )
+    forest = (district_id > 0) & (treecover >= CANOPY_THRESHOLD)
 
     # Hectares per pixel, one value per raster row (depends on latitude only).
     pixel_deg = transform.a
@@ -87,19 +91,45 @@ def run(district_name: str) -> None:
     row_area = np.array([pixel_area_ha(lat, pixel_deg) for lat in row_lats])
     area = np.broadcast_to(row_area[:, None], treecover.shape)
 
-    years = list(range(FIRST_YEAR, LAST_YEAR + 1))
-    district_ha = float((area * inside).sum())
-    forest_2000_ha = float((area * forest).sum())
-    annual = [float((area * (forest & (lossyear == year - 2000))).sum()) for year in years]
-    running = cumulative(annual)
+    # --- Per-district numbers ---------------------------------------------
+    rows, summaries = [], []
+    for index, district in enumerate(districts.itertuples()):
+        inside = district_id == index + 1
+        in_forest = inside & forest
+        annual = [float((area * (in_forest & (lossyear == y - 2000))).sum()) for y in years]
+        running = cumulative(annual)
+        forest_ha = float((area * in_forest).sum())
+        for year, loss, total in zip(years, annual, running, strict=True):
+            rows.append([district.name, year, round(loss, 2), round(total, 2)])
+        summaries.append(
+            {
+                "name": district.name,
+                "slug": district.slug,
+                "area_ha": round(float((area * inside).sum())),
+                "forest_2000_ha": round(forest_ha),
+                "total_loss_ha": round(running[-1], 1),
+                "loss_pct_of_2000_forest": round(100 * running[-1] / forest_ha, 2),
+                "peak_year": years[int(np.argmax(annual))],
+            }
+        )
+        print(f"  {district.name}: {forest_ha:,.0f} ha forest, {running[-1]:,.1f} ha lost")
 
-    # --- CSV: one row per year -------------------------------------------
     write_csv(
-        OUTPUT_DIR / "forest-loss" / f"{slug}.annual.csv",
+        OUTPUT_DIR / "forest-loss" / "districts.annual.csv",
+        ["district", "year", "loss_ha", "cumulative_loss_ha"],
+        rows,
+    )
+
+    # --- Valley totals ----------------------------------------------------
+    valley_annual = [float((area * (forest & (lossyear == y - 2000))).sum()) for y in years]
+    valley_running = cumulative(valley_annual)
+    valley_forest = float((area * forest).sum())
+    write_csv(
+        OUTPUT_DIR / "forest-loss" / "kashmir.annual.csv",
         ["year", "loss_ha", "cumulative_loss_ha", "cumulative_loss_pct_of_2000_forest"],
         [
-            [year, round(loss, 2), round(total, 2), round(100 * total / forest_2000_ha, 3)]
-            for year, loss, total in zip(years, annual, running, strict=True)
+            [year, round(loss, 2), round(total, 2), round(100 * total / valley_forest, 3)]
+            for year, loss, total in zip(years, valley_annual, valley_running, strict=True)
         ],
     )
 
@@ -109,35 +139,45 @@ def run(district_name: str) -> None:
     cell_cumulative = np.cumsum(np.stack(cell_loss), axis=0)
     cell_deg = pixel_deg * CELL_PIXELS
     features = []
-    for row, col in zip(*np.nonzero(cell_cumulative[-1] > 0), strict=True):
+    for row, col in zip(*np.nonzero(cell_cumulative[-1] > 0.005), strict=True):
         west = transform.c + col * cell_deg
         north = transform.f - row * cell_deg
         cell = box(west, north - cell_deg, west + cell_deg, north)
-        properties = {"forest2000_ha": round(float(cell_forest[row, col]), 2)}
+        properties = {"f": round(float(cell_forest[row, col]), 1)}  # forest in 2000, ha
         for index, year in enumerate(years):
-            # c2014 = hectares lost in this cell from 2001 up to and including 2014
-            properties[f"c{year}"] = round(float(cell_cumulative[index, row, col]), 2)
+            # c2014 = hectares lost in this cell from 2001 up to and including 2014.
+            # Years before the first loss are left out to keep the file small.
+            value = round(float(cell_cumulative[index, row, col]), 2)
+            if value > 0:
+                properties[f"c{year}"] = value
         features.append(
-            {"type": "Feature", "geometry": round_coords(mapping(cell)), "properties": properties}
+            {
+                "type": "Feature",
+                "geometry": round_coords(mapping(cell), 3),
+                "properties": properties,
+            }
         )
     write_json(
-        OUTPUT_DIR / "forest-loss" / f"{slug}.grid.geojson",
+        OUTPUT_DIR / "forest-loss" / "kashmir.grid.geojson",
         {"type": "FeatureCollection", "features": features},
         compact=True,
     )
 
-    # --- District outline for the map ------------------------------------
-    outline = geometry.simplify(0.0005, preserve_topology=True)
+    # --- District outlines for the map -------------------------------------
     write_json(
-        OUTPUT_DIR / "regions" / f"{slug}.geojson",
+        OUTPUT_DIR / "regions" / "kashmir-districts.geojson",
         {
             "type": "FeatureCollection",
             "features": [
                 {
                     "type": "Feature",
-                    "geometry": round_coords(mapping(outline)),
-                    "properties": {"name": district_name, "area_ha": round(district_ha)},
+                    "id": index + 1,
+                    "geometry": round_coords(
+                        mapping(district.geometry.simplify(0.0008, preserve_topology=True)), 4
+                    ),
+                    "properties": summaries[index],
                 }
+                for index, district in enumerate(districts.itertuples())
             ],
         },
         compact=True,
@@ -145,31 +185,26 @@ def run(district_name: str) -> None:
 
     # --- Metadata: everything a reader needs to check the numbers ---------
     write_json(
-        OUTPUT_DIR / "forest-loss" / f"{slug}.meta.json",
+        OUTPUT_DIR / "forest-loss" / "meta.json",
         {
             "indicator": "forest-loss",
-            "region": district_name,
+            "region": "Kashmir valley (10 districts)",
             "period": {"start": FIRST_YEAR, "end": LAST_YEAR},
             "baseline_year": 2000,
-            "district_area_ha": round(district_ha),
-            "forest_2000_ha": round(forest_2000_ha),
-            "total_loss_ha": round(running[-1], 1),
-            "total_loss_pct_of_2000_forest": round(100 * running[-1] / forest_2000_ha, 2),
-            "peak_year": years[int(np.argmax(annual))],
+            "area_ha": round(float((area * (district_id > 0)).sum())),
+            "forest_2000_ha": round(valley_forest),
+            "total_loss_ha": round(valley_running[-1], 1),
+            "total_loss_pct_of_2000_forest": round(100 * valley_running[-1] / valley_forest, 2),
+            "peak_year": years[int(np.argmax(valley_annual))],
             "canopy_threshold_pct": CANOPY_THRESHOLD,
             "grid_cell_degrees": cell_deg,
             "grid_cells_with_loss": len(features),
             "dataset_version": GFC_VERSION,
+            "districts": summaries,
             "pipeline": "data/pipelines/forest_loss.py",
         },
-    )
-    print(
-        f"  {district_name}: {forest_2000_ha:,.0f} ha forest in 2000, "
-        f"{running[-1]:,.1f} ha lost {FIRST_YEAR}-{LAST_YEAR}"
     )
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--district", default="Ganderbal")
-    run(parser.parse_args().district)
+    run()

@@ -32,6 +32,22 @@ GEOBOUNDARIES_URL = (
 
 EARTH_RADIUS_M = 6_371_008.8  # mean radius, IUGG
 
+# The ten districts of the Kashmir valley, as spelled in geoBoundaries,
+# mapped to the spelling most people use.
+KASHMIR_DISTRICTS = {
+    "Anantnag": "Anantnag",
+    "Badgam": "Budgam",
+    "Bandipore": "Bandipora",
+    "Baramula": "Baramulla",
+    "Ganderbal": "Ganderbal",
+    "Kulgam": "Kulgam",
+    "Kupwara": "Kupwara",
+    "Pulwama": "Pulwama",
+    "Shupiyan": "Shopian",
+    "Srinagar": "Srinagar",
+}
+SRINAGAR = {"latitude": 34.08, "longitude": 74.80}  # Lal Chowk, city centre
+
 
 def download(url: str, filename: str, *, params: dict | None = None) -> Path:
     """Download ``url`` into the cache once and return the local path."""
@@ -50,16 +66,31 @@ def download(url: str, filename: str, *, params: dict | None = None) -> Path:
     return path
 
 
-def load_district(name: str):
-    """Return a one-row GeoDataFrame (EPSG:4326) for an Indian district."""
+def load_districts():
+    """Return the Kashmir valley districts as a GeoDataFrame (EPSG:4326).
+
+    Columns: ``name`` (common spelling), ``slug`` (for file names and URLs), ``geometry``.
+    """
     import geopandas as gpd
 
     path = download(GEOBOUNDARIES_URL, "geoBoundaries-IND-ADM2.geojson")
-    districts = gpd.read_file(path)
-    match = districts[districts["shapeName"].str.lower() == name.lower()]
-    if len(match) != 1:
-        raise ValueError(f"expected exactly one district named {name!r}, found {len(match)}")
-    return match.to_crs(4326).reset_index(drop=True)
+    everything = gpd.read_file(path)
+    districts = everything[everything["shapeName"].isin(KASHMIR_DISTRICTS)].copy()
+    if len(districts) != len(KASHMIR_DISTRICTS):
+        raise ValueError("a district is missing from, or duplicated in, the boundary file")
+    districts["name"] = districts["shapeName"].map(KASHMIR_DISTRICTS)
+    districts["slug"] = districts["name"].str.lower()
+    districts = districts.sort_values("name").reset_index(drop=True)
+    return districts[["name", "slug", "geometry"]].to_crs(4326)
+
+
+def linear_trend(xs: list[float], ys: list[float]) -> float:
+    """Slope of the least-squares straight line through the points (y per unit x)."""
+    n = len(xs)
+    mean_x, mean_y = sum(xs) / n, sum(ys) / n
+    covariance = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys, strict=True))
+    variance = sum((x - mean_x) ** 2 for x in xs)
+    return covariance / variance
 
 
 def pixel_area_ha(lat_deg: float, pixel_deg: float) -> float:

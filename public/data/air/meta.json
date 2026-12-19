@@ -1,0 +1,54 @@
+{
+  "indicator": "air-quality",
+  "place": "Srinagar",
+  "latitude": 34.08,
+  "longitude": 74.8,
+  "period": {
+    "start": "2022-08-01",
+    "end": "2026-11-30"
+  },
+  "kind": "model estimate (CAMS global, about 40 km grid), not a ground monitor",
+  "guidelines_ug_m3": {
+    "who_24h": 15,
+    "india_24h": 60,
+    "who_annual": 5,
+    "india_annual": 40
+  },
+  "full_years": {
+    "2023": {
+      "mean_pm25": 45.6,
+      "days": 365,
+      "days_above_who_15": 342,
+      "days_above_india_60": 87
+    },
+    "2024": {
+      "mean_pm25": 35.1,
+      "days": 366,
+      "days_above_who_15": 338,
+      "days_above_india_60": 62
+    },
+    "2025": {
+      "mean_pm25": 39.3,
+      "days": 365,
+      "days_above_who_15": 363,
+      "days_above_india_60": 33
+    }
+  },
+  "mean_by_calendar_month": {
+    "1": 70.9,
+    "2": 68.3,
+    "3": 56.6,
+    "4": 27.1,
+    "5": 23.0,
+    "6": 25.6,
+    "7": 23.3,
+    "8": 27.4,
+    "9": 26.8,
+    "10": 27.6,
+    "11": 45.9,
+    "12": 61.6
+  },
+  "cleanest_month": 5,
+  "most_polluted_month": 1,
+  "pipeline": "data/pipelines/air_quality.py"
+}

@@ -4,14 +4,10 @@ Run
     python -m data.pipelines.run_all
 """
 
-from . import forest_loss, glaciers
+from . import air_quality, climate, forest_loss, glaciers
 
-# One entry per (pipeline, district). See docs/adding-an-indicator.md.
-JOBS = [
-    (forest_loss, "Ganderbal"),
-    (glaciers, "Ganderbal"),
-]
+PIPELINES = [forest_loss, glaciers, air_quality, climate]
 
 if __name__ == "__main__":
-    for pipeline, district in JOBS:
-        pipeline.run(district)
+    for pipeline in PIPELINES:
+        pipeline.run()

@@ -1,20 +1,20 @@
 {
   "indicator": "glaciers",
-  "region": "Ganderbal",
+  "region": "Kashmir valley (10 districts)",
   "epochs": {
     "lia": {
       "label": "Little Ice Age maximum (reconstructed)",
       "glims_submission": 834,
       "analyst_institution": "University of Leeds",
-      "outlines": 38,
-      "total_area_km2": 34.63
+      "outlines": 201,
+      "total_area_km2": 143.5
     },
     "2000": {
       "label": "September 2000 (satellite)",
       "glims_submission": 566,
       "analyst_institution": "University of Zurich-Irchel",
-      "outlines": 46,
-      "total_area_km2": 11.38
+      "outlines": 178,
+      "total_area_km2": 61.82
     }
   },
   "retrieved": "2026-12-19",
