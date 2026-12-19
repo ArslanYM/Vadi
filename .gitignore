@@ -1,0 +1,25 @@
+# web
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# downloaded source data (large; pipelines re-download it)
+data/cache/
+
+# secrets: never commit these. Copy .env.example to .env.local instead.
+.env
+.env.*
+!.env.example
+
+.DS_Store
+
+# copied from node_modules by scripts/copy-map-worker.mjs
+public/vendor/

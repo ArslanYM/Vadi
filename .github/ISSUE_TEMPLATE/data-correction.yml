@@ -1,0 +1,27 @@
+name: Data correction
+description: A number, map feature, source or wording is wrong or misleading
+labels: [data-correction]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you. You do not need to know how to code. See docs/corrections-policy.md for what happens next.
+  - type: input
+    id: where
+    attributes:
+      label: Where is the problem?
+      description: Page address, and which number or place on the map
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong, and what do you believe is correct?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: A link to a study, official record, dataset or dated photograph
+    validations:
+      required: true

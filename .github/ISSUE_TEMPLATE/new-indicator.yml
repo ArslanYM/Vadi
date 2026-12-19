@@ -1,0 +1,34 @@
+name: New indicator or region
+description: Propose a new dataset (for example a lake, air quality) or a new district
+labels: [new-indicator]
+body:
+  - type: input
+    id: what
+    attributes:
+      label: What should Vadi show, and where?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Data source
+      description: Link to the dataset. It must be public.
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Licence of the data
+      placeholder: CC BY 4.0
+  - type: textarea
+    id: method
+    attributes:
+      label: How would it be measured?
+      description: Period covered, resolution, known limits. A rough idea is fine.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help build it?
+      options:
+        - label: I can write or help with the pipeline
+        - label: I can review the method

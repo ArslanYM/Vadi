@@ -1,0 +1,10 @@
+name: Question
+description: Ask anything about the project, the data or how to help
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true
