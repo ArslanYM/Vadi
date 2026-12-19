@@ -2,6 +2,15 @@
 
 `npm run build` writes the whole site to `out/`. Any static host can serve it.
 
+## GitHub Pages (already set up)
+
+`.github/workflows/deploy.yml` builds and publishes the site on every push to `main`.
+One-time step: in the repository, open **Settings → Pages** and set **Source** to
+**GitHub Actions**. The site then appears at `https://<owner>.github.io/Vadi/`.
+
+The workflow sets `NEXT_PUBLIC_BASE_PATH=/Vadi` because the site lives in a sub-folder there.
+With a custom domain, remove that variable and set `NEXT_PUBLIC_SITE_URL` to the domain.
+
 ## Cloudflare Pages, Netlify or Vercel
 
 1. Connect the GitHub repository in the host's dashboard.

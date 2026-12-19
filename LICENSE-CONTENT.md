@@ -5,8 +5,8 @@ The **code** in this repository is under the MIT licence (see `LICENSE`).
 Everything else Vadi contributors write or produce is under
 [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/):
 
-- the text of the site (`src/i18n/messages/`) and the documentation (`docs/`),
-- the datasets our pipelines produce in `public/data/forest-loss/` and `public/data/glaciers/`.
+- the text of the site (`src/app/`) and the documentation (`docs/`),
+- the datasets our pipelines produce in `public/data/` (forest loss, glaciers, air, climate).
 
 Suggested credit: "Vadi contributors, https://github.com/ArslanYM/Vadi, CC BY 4.0",
 plus the original source named in each dataset's `meta.json`.
@@ -23,7 +23,9 @@ Those files stay under ODbL. If you adapt them, you must share the result under 
 | --- | --- | --- |
 | Global Forest Change, Hansen et al. / UMD GLAD | tree cover loss | CC BY 4.0 |
 | GLIMS Glacier Database, NSIDC | glacier outlines | free with citation |
-| geoBoundaries gbOpen | district outline | ODbL 1.0 |
+| CAMS global model via Open-Meteo | air quality | CC BY 4.0 |
+| ERA5 reanalysis via Open-Meteo | temperature, rain, snow | CC BY 4.0 |
+| geoBoundaries gbOpen | district outlines | ODbL 1.0 |
 | OpenStreetMap via OpenFreeMap | base map | ODbL 1.0 |
 | Mapzen terrain tiles on AWS Open Data | hill shading | see tilezen/joerd attribution |
 

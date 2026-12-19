@@ -1,14 +1,19 @@
-# Vadi وادی
+# Vadi
 
-Open, verified data on environmental change in Kashmir: where forest was lost, how glaciers have
-changed, and (soon) the air in Srinagar. Every number on the site links to its source, the period
-it covers, and the script that produced it.
+**Kashmir's environment, measured.** Open maps and charts of forest loss, glaciers, air quality and
+warming in the Kashmir valley. Every number on the site links to its source, the period it covers,
+and the script that produced it.
 
-Vadi is non-profit and built in the open by volunteers. It is available in English and Urdu and is
-designed for phones first.
+Vadi (valley) is non-profit and built in the open by volunteers. It is designed for phones first.
 
-**Status:** Phase 1 (MVP). One district (Ganderbal), two layers: tree cover loss 2001 to 2025 and
-glacier outlines.
+## What it shows
+
+| Indicator | Coverage | Source |
+| --- | --- | --- |
+| Tree cover loss | 10 valley districts, yearly, 2001 to 2025 | Global Forest Change (University of Maryland) |
+| Glacier outlines | 10 districts, year 2000 and Little Ice Age peak | GLIMS Glacier Database |
+| Air quality (PM2.5) | Srinagar, daily since August 2022, model estimate | Copernicus CAMS via Open-Meteo |
+| Temperature, rain, snow | Srinagar, yearly, 1950 to 2025, reanalysis | ERA5 via Open-Meteo |
 
 ## Run it on your computer
 
@@ -24,14 +29,13 @@ public and the datasets are already in `public/data/`.
 ## What is where
 
 ```
-src/app/            pages (Next.js App Router); [locale] = en or ur
-src/components/     interface pieces; map/ holds the map and time slider
-src/i18n/messages/  all site text: en.ts (source of truth) and ur.ts
-src/lib/            small helpers (URL state, data loading, formatting)
+src/app/            pages (Next.js App Router), one folder per page
+src/components/     interface pieces; map/ holds the 3D map, charts/ the charts
+src/lib/            small helpers (data loading, URL state, colour scales)
 public/data/        the published datasets (GeoJSON, CSV, meta.json)
 data/pipelines/     Python scripts that build public/data/ from public sources
 docs/               methodology, architecture, how-to guides
-.github/            issue templates and automated checks
+.github/            issue templates, checks, monthly data refresh, deploy
 ```
 
 ## Common tasks
@@ -42,20 +46,21 @@ docs/               methodology, architecture, how-to guides
 | check my change before a pull request | `npm run check` |
 | build the static site into `out/` | `npm run build` |
 | rebuild the datasets | see [data/README.md](data/README.md) |
+| put it online | see [docs/deployment.md](docs/deployment.md) |
 
 ## How it is built
 
 - **Next.js + TypeScript + Tailwind CSS**, exported as static files, so hosting is free anywhere.
-- **MapLibre GL** for the map, with free key-less tiles from OpenFreeMap and open terrain data.
-- **Recharts** for charts.
+- **MapLibre GL** with 3D terrain, using free key-less tiles (OpenFreeMap, AWS open terrain).
+- **Recharts** for bar charts; simple HTML for stripes, calendars and rankings.
 - **Python** pipelines (rasterio, geopandas) that download public data and write small web files.
 
 The reasons behind these choices are in [docs/architecture.md](docs/architecture.md).
 
 ## Contribute
 
-You do not need to be a programmer. Translators, people who know the valley, GIS and remote
-sensing people, designers and writers are all needed.
+You do not need to be a programmer. People who know the valley, GIS and remote sensing people,
+translators, designers and writers are all needed.
 
 - Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 - Look for issues labelled `good first issue` or `help wanted`. Starter tasks are listed in
