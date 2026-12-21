@@ -23,10 +23,19 @@ Then check that nothing changed unexpectedly: `git diff public/data`.
 | `forest_loss.py` | Global Forest Change GFC-2025-v1.13 (tile 40N_070E), geoBoundaries | `forest-loss/` (valley and district CSVs, map grid, meta), `regions/kashmir-districts.geojson` |
 | `glaciers.py` | GLIMS Glacier Database (WFS) | `glaciers/` (outlines, per-district CSV, meta) |
 | `air_quality.py` | CAMS global model via Open-Meteo | `air/` (daily and monthly PM2.5 for Srinagar, meta) |
-| `climate.py` | ERA5 reanalysis via Open-Meteo | `climate/` (yearly temperature, rain, snow for Srinagar, meta) |
+| `climate.py` | ERA5 reanalysis via Open-Meteo | `climate/` (legacy Srinagar series, ten district ERA5 CSVs, meta) |
 | `common.py` | | shared helpers: download cache, district list, pixel area, trend |
 
 Run one script on its own with, for example, `python -m data.pipelines.climate`.
+To rebuild only the fixed 1950–2025 district series, run
+`python -m data.pipelines.climate --districts-only`. This leaves the existing Srinagar CSV
+and its summary in `climate/meta.json` unchanged; open `district_series` there for the ten
+new file names, source and coordinates. The new CSVs use one ERA5 point per district, not
+an average of temperatures or precipitation across the district. The points are inside the
+pinned geoBoundaries district outlines (Srinagar uses the existing city-centre point).
+`precipitation_mm` is total precipitation, not a separate rain-only measurement. A cold run
+makes several requests per district. If Open-Meteo returns HTTP 429, wait for its quota to
+reset and rerun; completed date ranges are reused from `data/cache/`.
 
 ## Reproducibility
 
