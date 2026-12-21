@@ -25,5 +25,128 @@
   "warmest_year": 2016,
   "baseline_snowfall_cm": 295,
   "recent_snowfall_cm": 198,
-  "pipeline": "data/pipelines/climate.py"
+  "pipeline": "data/pipelines/climate.py",
+  "district_series": {
+    "kind": "ERA5 reanalysis at one point per district; not a district average",
+    "source": "Copernicus Climate Change Service / ECMWF via Open-Meteo Historical Weather API",
+    "license": "CC BY 4.0",
+    "model": "era5",
+    "period": {
+      "start": 1950,
+      "end": 2025
+    },
+    "timezone": "Asia/Kolkata",
+    "districts": {
+      "Anantnag": {
+        "csv": "anantnag.era5.annual.csv",
+        "requested_point": {
+          "latitude": 33.79685,
+          "longitude": 75.2821
+        },
+        "grid_point": {
+          "latitude": 33.75,
+          "longitude": 75.25
+        }
+      },
+      "Bandipora": {
+        "csv": "bandipora.era5.annual.csv",
+        "requested_point": {
+          "latitude": 34.4483,
+          "longitude": 74.90576
+        },
+        "grid_point": {
+          "latitude": 34.5,
+          "longitude": 75.0
+        }
+      },
+      "Baramulla": {
+        "csv": "baramulla.era5.annual.csv",
+        "requested_point": {
+          "latitude": 34.11405,
+          "longitude": 74.32375
+        },
+        "grid_point": {
+          "latitude": 34.0,
+          "longitude": 74.25
+        }
+      },
+      "Budgam": {
+        "csv": "budgam.era5.annual.csv",
+        "requested_point": {
+          "latitude": 33.85805,
+          "longitude": 74.66869
+        },
+        "grid_point": {
+          "latitude": 33.75,
+          "longitude": 74.75
+        }
+      },
+      "Ganderbal": {
+        "csv": "ganderbal.era5.annual.csv",
+        "requested_point": {
+          "latitude": 34.27165,
+          "longitude": 75.06955
+        },
+        "grid_point": {
+          "latitude": 34.25,
+          "longitude": 75.0
+        }
+      },
+      "Kulgam": {
+        "csv": "kulgam.era5.annual.csv",
+        "requested_point": {
+          "latitude": 33.6234,
+          "longitude": 75.01558
+        },
+        "grid_point": {
+          "latitude": 33.5,
+          "longitude": 75.0
+        }
+      },
+      "Kupwara": {
+        "csv": "kupwara.era5.annual.csv",
+        "requested_point": {
+          "latitude": 34.4885,
+          "longitude": 74.19352
+        },
+        "grid_point": {
+          "latitude": 34.5,
+          "longitude": 74.25
+        }
+      },
+      "Pulwama": {
+        "csv": "pulwama.era5.annual.csv",
+        "requested_point": {
+          "latitude": 33.9131,
+          "longitude": 75.05575
+        },
+        "grid_point": {
+          "latitude": 34.0,
+          "longitude": 75.0
+        }
+      },
+      "Shopian": {
+        "csv": "shopian.era5.annual.csv",
+        "requested_point": {
+          "latitude": 33.7004,
+          "longitude": 74.81193
+        },
+        "grid_point": {
+          "latitude": 33.75,
+          "longitude": 74.75
+        }
+      },
+      "Srinagar": {
+        "csv": "srinagar.era5.annual.csv",
+        "requested_point": {
+          "latitude": 34.08,
+          "longitude": 74.8
+        },
+        "grid_point": {
+          "latitude": 34.0,
+          "longitude": 74.75
+        }
+      }
+    }
+  }
 }
