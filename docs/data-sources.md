@@ -8,6 +8,7 @@ Every dataset Vadi uses, with its licence and how to cite it. Add a row here whe
 | GLIMS Glacier Database | glacier outlines | submissions 566, 834; retrieval date in `meta.json` | free with citation | <https://www.glims.org/> |
 | CAMS global atmospheric composition, via Open-Meteo | PM2.5 in Srinagar | from 2022-08-01; period in `meta.json` | CC BY 4.0 | <https://open-meteo.com/en/docs/air-quality-api> |
 | ERA5 reanalysis, via Open-Meteo | temperature, rain, snow in Srinagar | 1950 to 2025 | CC BY 4.0 | <https://open-meteo.com/en/docs/historical-weather-api> |
+| ERA5 reanalysis, via Open-Meteo | Temperature, total precipitation and snowfall at one point per Kashmir valley district | 1950 to 2025; points in `climate/meta.json` | CC BY 4.0 | <https://open-meteo.com/en/docs/historical-weather-api> |
 | geoBoundaries gbOpen, India ADM2 | district outlines | 2021 boundary, pinned snapshot | ODbL 1.0 | <https://www.geoboundaries.org/> |
 | OpenStreetMap, served by OpenFreeMap | base map tiles | live | ODbL 1.0 | <https://openfreemap.org/> |
 | Mapzen terrain tiles (AWS Open Data) | hill shading and 3D terrain | static | mixed open sources | <https://registry.opendata.aws/terrain-tiles/> |
